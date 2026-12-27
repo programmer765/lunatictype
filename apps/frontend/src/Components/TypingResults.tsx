@@ -1,21 +1,24 @@
 import React from 'react'
 import { motion } from 'framer-motion'
+import { AreaChart } from "recharts"
 
 
 interface TypingResultsProps {
-  charactersTyped: React.MutableRefObject<number>
+  wpmPerSecond: React.MutableRefObject<number[]>
+  rawWpmPerSecond: React.MutableRefObject<number[]>
+  errorsMadePerSecond: React.MutableRefObject<number[]>
   timeTaken: React.MutableRefObject<number>
   errorsMade: React.MutableRefObject<number>
 }
 
 
-const TypingResults : React.FC<TypingResultsProps> = ({ charactersTyped, timeTaken, errorsMade }) => {
+const TypingResults : React.FC<TypingResultsProps> = ({ wpmPerSecond, rawWpmPerSecond, errorsMadePerSecond, timeTaken, errorsMade }) => {
 
   const timetakenInMinutes = timeTaken.current / 60
-  const rawwpm = Math.round((charactersTyped.current / 5) / timetakenInMinutes) || 0
-  const wpm = Math.round(rawwpm - (errorsMade.current / timetakenInMinutes)) || 0
-  const accuracy = Math.round(((charactersTyped.current - errorsMade.current) / charactersTyped.current) * 100) || 0
-
+  const rawwpm = Math.round((rawWpmPerSecond.current[rawWpmPerSecond.current.length - 1] / 5) / timetakenInMinutes) || 0
+  const wpm = Math.round((wpmPerSecond.current[wpmPerSecond.current.length - 1] / 5) / timetakenInMinutes) || 0
+  const accuracy = Math.round((wpmPerSecond.current[wpmPerSecond.current.length - 1] / rawWpmPerSecond.current[rawWpmPerSecond.current.length - 1]) * 100) || 0
+  console.log(wpmPerSecond, rawWpmPerSecond, errorsMade)
 
   return (
     <motion.div
@@ -28,26 +31,13 @@ const TypingResults : React.FC<TypingResultsProps> = ({ charactersTyped, timeTak
       transition={{ duration: 1 }}
       className='relative'
     >
-      <div className='flex justify-center items-center text-2xl font-bold text-white mb-10'>
-        <div className='flex flex-col items-center mx-5'>
-          WPM
-          <div className='text-3xl'>
-            { wpm }
-          </div>
-        </div>
-        <div className='flex flex-col items-center mx-5'>
-          Raw WPM
-          <div className='text-3xl'>
-            { rawwpm }
-          </div>
-        </div>
-        <div className='flex flex-col items-center mx-5'>
-          Accuracy
-          <div className='text-3xl'>
-            { accuracy }%
-          </div>
-        </div>
-      </div>
+      <AreaChart
+        className='w-full max-w-[700px] max-h-[70vh] aspect-[1.618] mt-3'
+        responsive
+        // data={}
+      >
+
+      </AreaChart>
     </motion.div>
   )
 }

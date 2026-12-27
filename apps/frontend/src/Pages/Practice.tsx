@@ -11,17 +11,32 @@ const Practice : React.FC = () => {
   const [isCompleted, setIsCompleted] = useState<boolean>(false)
   const [isStarted, setIsStarted] = useState<boolean>(false)
   const charactersTyped = useRef<number>(0)
-  const timeTaken = useRef<number>(0) // in seconds
+  const totalCharactersTyped = useRef<number>(0)
   const errorsMade = useRef<number>(0)
+  // per second record of characters typed and total characters typed and errors made
+  const wpmPerSecond = useRef<number[]>([])
+  const rawWpmPerSecond = useRef<number[]>([])
+  const errorsMadePerSecond = useRef<number[]>([])
+  const timeTaken = useRef<number>(0) // in seconds
 
 
   const handleReload = () => {
     charactersTyped.current = 0
+    totalCharactersTyped.current = 0
     timeTaken.current = 0
-    errorsMade.current = 0
+    errorsMadePerSecond.current = []
     setComponentKey(prevKey => 1 - prevKey)
     setIsCompleted(false)
     setIsStarted(false)
+  }
+
+  if(isStarted) {
+    setTimeout(() => {
+      wpmPerSecond.current.push(charactersTyped.current)
+      rawWpmPerSecond.current.push(totalCharactersTyped.current)
+    }, 1000)
+
+
   }
 
   return (
@@ -32,9 +47,9 @@ const Practice : React.FC = () => {
       <div className='py-10'>
         { 
           isCompleted ? 
-          <TypingResults charactersTyped={charactersTyped} timeTaken={timeTaken} errorsMade={errorsMade} />
+          <TypingResults wpmPerSecond={wpmPerSecond} rawWpmPerSecond={rawWpmPerSecond} errorsMadePerSecond={errorsMadePerSecond} timeTaken={timeTaken} errorsMade={errorsMade} />
           :
-          <PracticeWords key={componentKey} charactersTyped={charactersTyped} errorsMade={errorsMade} setIsStarted={setIsStarted} isStarted={isStarted} />
+          <PracticeWords key={componentKey} charactersTyped={charactersTyped} totalCharactersTyped={totalCharactersTyped} errorsMade={errorsMade} setIsStarted={setIsStarted} isStarted={isStarted} />
         }
       </div>
       <div className='py-10'>

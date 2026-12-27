@@ -16,13 +16,14 @@ interface CharState {
 
 interface PracticeWordsProps {
   charactersTyped: React.MutableRefObject<number>
+  totalCharactersTyped: React.MutableRefObject<number>
   errorsMade: React.MutableRefObject<number>
   setIsStarted: (started: boolean) => void
   isStarted: boolean
 }
 
 
-const PracticeWords : React.FC<PracticeWordsProps> = ({ charactersTyped, errorsMade, setIsStarted, isStarted }) => {
+const PracticeWords : React.FC<PracticeWordsProps> = ({ charactersTyped, totalCharactersTyped, errorsMade, setIsStarted, isStarted }) => {
 
   const getRandomWordsFromServer = useGetRandomWordFromServer()
 
@@ -184,8 +185,8 @@ const PracticeWords : React.FC<PracticeWordsProps> = ({ charactersTyped, errorsM
         chars[index].isTyped = true
         chars[index].typed = e.key
 
-        // Update characters typed count
-        charactersTyped.current += 1
+        // Update total characters typed count
+        totalCharactersTyped.current += 1
         
         if(chars[index].char === e.key) {
           chars[index].isCorrect = true
@@ -202,6 +203,11 @@ const PracticeWords : React.FC<PracticeWordsProps> = ({ charactersTyped, errorsM
         }
         setIndex(index + 1)
 
+        // Update correct characters typed count
+        if (chars[index].isCorrect === true) {
+          charactersTyped.current += 1
+        }
+        
         // Check if we need to scroll to the next line
         increaseCurrentLine(index)
 
@@ -213,10 +219,6 @@ const PracticeWords : React.FC<PracticeWordsProps> = ({ charactersTyped, errorsM
       else if(e.key === 'Backspace') {
         if(index === 0) return
 
-        if(chars[index - 1].isCorrect === false) {
-          errorsMade.current = Math.max(0, errorsMade.current - 1)
-        }
-
         if(chars[index - 1].isAdded) {
           chars.splice(index - 1, 1)
         }
@@ -226,6 +228,9 @@ const PracticeWords : React.FC<PracticeWordsProps> = ({ charactersTyped, errorsM
           chars[index - 1].isCorrect = false
         }
         setIndex(index - 1)
+
+        // Update total characters typed count
+        totalCharactersTyped.current += 1
 
         // Check if we need to scroll to the previous line
         decreaseCurrentLine(index)
