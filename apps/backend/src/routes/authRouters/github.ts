@@ -1,9 +1,8 @@
 import { publicProcedure, router } from "../../trpc";
-import { jwt_secret, jwt_expiry, node_env, github_client_id, redirect_uri, github_auth_uri, github_client_secret, github_token_uri, github_profile_uri } from "../../env";
+import { github_client_id, redirect_uri, github_auth_uri, github_client_secret, github_token_uri, github_profile_uri } from "../../env";
 import z from 'zod';
 import { TRPCError } from "@trpc/server";
 import axios from "axios";
-import jwt from "jsonwebtoken"
 import UserJWTPayload from "./userJWTPayload";
 import userDb from "../../db/user";
 
@@ -26,7 +25,6 @@ interface StatePayload {
     method: string
 }
 
-
 const github = router({
     link: publicProcedure.input( z.object({ redirect_url: z.string().url(), state: z.string() }) ).mutation(({ input }) => {
         const { redirect_url, state } = input;
@@ -35,11 +33,10 @@ const github = router({
     }),
     token: publicProcedure.input(z.object({ code: z.string(), state: z.string() })).mutation( async ({ input, ctx }) => {
         try {
-            console.log('github token');
             const { code, state } = input;
 
             const decodedState : StatePayload = JSON.parse(decodeURIComponent(state));
-            
+
             if(decodedState.from !== "signup" && decodedState.from !== "login") {
                 throw new TRPCError({ code: 'UNAUTHORIZED', message: 'Invalid state' });
             }

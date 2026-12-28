@@ -1,5 +1,5 @@
 import { publicProcedure, router } from "../../trpc";
-import { google_client_id, google_client_secret, redirect_uri, google_token_uri, jwt_secret, jwt_expiry, node_env, google_uri } from "../../env";
+import { google_client_id, google_client_secret, redirect_uri, google_token_uri, google_uri } from "../../env";
 import z from 'zod';
 import { TRPCError } from "@trpc/server";
 import axios from "axios";
@@ -52,7 +52,7 @@ const google = router({
             if(decodedState.from === "login" && User === null) {
                 throw new TRPCError({ code: 'NOT_FOUND', message: 'User not found, please sign up first' });
             }
-            
+
             const user : UserJWTPayload = {
                 id: User ? User.id : -1,
                 email: decoded.email,
@@ -61,7 +61,6 @@ const google = router({
                 picture: decoded.picture,
                 google_id: decoded.sub,
             };
-
 
             if(decodedState.from === "signup") {
                 if(User !== null) {

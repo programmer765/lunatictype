@@ -5,9 +5,7 @@ import { IncomingMessage } from "node:http";
 import { Codes, MatchFoundPayload, PlayerInfo } from "@repo/types";
 import { generateErrorMessage, generateSuccessMessage } from "./generateSocketMsg";
 
-
-
-export default async function handleMatchMaking(ws: WebSocket, url: URL, req: IncomingMessage) {
+export default async function handleMatchMaking(ws: WebSocket, _url: URL, req: IncomingMessage) {
 
   try {
     const validateUserTimeout = setTimeout(() => {
@@ -15,7 +13,7 @@ export default async function handleMatchMaking(ws: WebSocket, url: URL, req: In
       ws.send(generateErrorMessage(Codes.AUTH_TIMEOUT));
       ws.close();
     }, 5000); // 5 seconds to validate
-  
+
     const cookies = req.headers.cookie
     if (!cookies) {
       throw new Error(generateErrorMessage(Codes.UNAUTHORIZED));
@@ -25,7 +23,7 @@ export default async function handleMatchMaking(ws: WebSocket, url: URL, req: In
     if (!userInfoToken) {
       throw new Error(generateErrorMessage(Codes.UNAUTHORIZED));
     }
-    
+
     const userInfo : PlayerInfo = await validateToken(userInfoToken);
     clearTimeout(validateUserTimeout);
     const userId = userInfo.playerId;
@@ -47,8 +45,6 @@ export default async function handleMatchMaking(ws: WebSocket, url: URL, req: In
         matchId: matchId,
       }
 
-      console.log(payload)
-
       ws.send(generateSuccessMessage(Codes.MATCH_FOUND, payload));
       ws.close();
     });
@@ -65,11 +61,11 @@ export default async function handleMatchMaking(ws: WebSocket, url: URL, req: In
       pool.cancelUser(userId);
       console.log(`User ${userId} disconnected and removed from matchmaking pool`);
     });
-  
-    ws.on('message', (message) => {
+
+    ws.on('message', () => {
       ws.send(generateErrorMessage(Codes.INVALID_MESSAGE));
       ws.close(1008)
-  
+
     });
 
   } catch (error) {
@@ -78,6 +74,5 @@ export default async function handleMatchMaking(ws: WebSocket, url: URL, req: In
     ws.send(errorMessage);
     ws.close(1011);
   }
-
 
 }

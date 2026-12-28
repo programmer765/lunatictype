@@ -1,5 +1,5 @@
 import WebSocket from 'ws';
-import { MatchSocketMessage, SocketMsgCodes, SocketMsgCodesType } from '@repo/types';
+import { MatchSocketMessage, SocketMsgCodes } from '@repo/types';
 import { generate } from 'random-words';
 
 const TIMER = 30 * 1000; // 30 seconds
@@ -36,7 +36,6 @@ interface MatchInfo {
   totalWords?: number;
 }
 
-
 class MatchStore {
   private matches: Map<string, MatchInfo>;
 
@@ -57,7 +56,7 @@ class MatchStore {
         matchType: isRandom ? MatchTypes.random : MatchTypes.private,
         disconnectedCount: 0
       }
-  
+
       this.matches.set(matchId, matchInfo);
 
     } catch (error) {
@@ -77,7 +76,7 @@ class MatchStore {
       if (!userInfo) {
         throw new Error('User not found in match');
       }
-      
+
       userInfo.ready = true;
 
       if (this.allPlayersReady(matchId) && this.allPlayersConnected(matchId)) {
@@ -94,9 +93,7 @@ class MatchStore {
       throw new Error(errorMessage);
     }
   }
-  
-  
-  
+
   isValidMatch(matchId: string, userId: number): boolean {
     const matchExists = this.matches.has(matchId);
     if (!matchExists) {
@@ -121,7 +118,7 @@ class MatchStore {
       if(!matchInfo) {
         throw new Error('Match does not exist');
       }
-  
+
       if (matchInfo.matchType === MatchTypes.random && matchInfo.players.length >= 2) {
         throw new Error('This match is already full');
       }
@@ -132,7 +129,6 @@ class MatchStore {
       throw new Error(errorMessage);
     }
   }
-
 
   sendWordsListToUsers(matchId: string) {
     try {
@@ -155,9 +151,8 @@ class MatchStore {
           words: wordsArray
         }
       }
-      
-      this.broadcastToMatch(matchId, message);
 
+      this.broadcastToMatch(matchId, message);
 
     } catch (error) {
       const errorMessage = error instanceof Error ? error.message : 'Internal server error';
@@ -165,16 +160,15 @@ class MatchStore {
     }
   }
 
-
   getUsersInMatchExceptUser(matchId: string, userId: number): ClientInfo[] {
     try {
       const matchInfo = this.matches.get(matchId);
       if (!matchInfo) {
         throw new Error('Match does not exist');
       }
-  
+
       const usersInfo = matchInfo.players.filter(userInfo => userInfo.userId !== userId);
-  
+
       return usersInfo;
 
     } catch (error) {
@@ -189,34 +183,23 @@ class MatchStore {
       if (!this.isValidMatch(matchId, userId)) {
         throw new Error('Invalid matchId or userId');
       }
-  
+
       const matchInfo = this.matches.get(matchId);
       if (!matchInfo) {
         throw new Error('Match does not exist');
       }
       const userInfo = matchInfo.players.find(info => info.userId === userId);
-  
+
       if(!userInfo) {
         throw new Error('User not present in match');
       }
-  
+
       if (userInfo.ws) {
         throw new Error('WebSocket already exists for user in match');
       }
-  
+
       userInfo.ws = ws;
       userInfo.connected = true;
-
-      // const allPlayersConnected = matchInfo.players.every(info => info.connected);
-      // if (allPlayersConnected) {
-      //   matchInfo.status = MatchStatus.IN_PROGRESS;
-      //   const broadcastMessage : MatchSocketMessage = {
-      //     code: SocketMsgCodes.MATCH_START,
-      //     isError: false,
-      //   };
-      //   this.broadcastToMatch(matchId, broadcastMessage);
-      //   // this.startMatchTimer(matchId, TIMER);
-      // }
 
     } catch (error) {
       const errorMessage = error instanceof Error ? error.message : 'Internal server error';
@@ -224,7 +207,7 @@ class MatchStore {
     }
 
   }
-  
+
   allPlayersConnected(matchId: string): boolean {
     try {
       const matchInfo = this.matches.get(matchId);
@@ -238,7 +221,7 @@ class MatchStore {
       throw new Error(errorMessage);
     }
   }
-  
+
   allPlayersReady(matchId: string): boolean {
     try {
       const matchInfo = this.matches.get(matchId);
@@ -272,7 +255,7 @@ class MatchStore {
       throw new Error(errorMessage);
     }
   }
-  
+
   handleDisconnect(matchId: string, userId: number) {
     try {
 
@@ -326,22 +309,6 @@ class MatchStore {
     }
   }
 
-  private startMatchWordsCounter(matchId: string, totalWords: number) {
-    try {
-      const matchInfo = this.matches.get(matchId);
-      if (!matchInfo) {
-        throw new Error('Match does not exist');
-      }
-
-      matchInfo.wordsTyped = 0;
-      matchInfo.totalWords = totalWords;
-
-    } catch (error) {
-      const errorMessage = error instanceof Error ? error.message : 'Internal server error';
-      throw new Error(errorMessage);
-    }
-  }
-
   private endMatch(matchId: string) {
     try {
       const matchInfo = this.matches.get(matchId);
@@ -355,7 +322,6 @@ class MatchStore {
       if (playersDisconnected) {
         this.deleteMatch(matchId);
       }
-
 
     } catch (error) {
       const errorMessage = error instanceof Error ? error.message : 'Internal server error';

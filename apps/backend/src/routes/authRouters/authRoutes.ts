@@ -1,4 +1,4 @@
-import { router, publicProcedure, protectedProcedure } from "../../trpc";
+import { router, protectedProcedure } from "../../trpc";
 import google from "./google";
 import github from "./github";
 import login from "./login";
@@ -16,7 +16,6 @@ const authRouters = router({
     github: github,
 
     isLoggedIn: protectedProcedure.query(({ ctx }) => {
-        console.log(`-------------\nisLoggedIn\n-------------`)
         if(ctx.user) {
             return { success: true, message: "User is logged in", user: ctx.user }
         }

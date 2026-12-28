@@ -1,4 +1,4 @@
-import { router, t } from "../trpc";
+import { router } from "../trpc";
 import randomWordRouters from "./randomWordRouter";
 import authRouters from "./authRouters/authRoutes";
 import poolRouters from "./poolRouters/poolRoutes";

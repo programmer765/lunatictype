@@ -4,11 +4,9 @@ import userDb from '../db/user';
 import { User } from '../prisma/generated/client';
 import { PlayerInfo } from '@repo/types';
 
-
 export default async function validateToken(token: string): Promise<PlayerInfo> {
   try {
     const parsedUser = jwt.verify(token, jwt_secret) as { id: number };
-    // const requiredFields = { id: true };
     const user : User | null = await userDb.findByUserId(parsedUser.id);
     if (!user) {
       console.log('User not found for token validation, userId:', parsedUser.id);

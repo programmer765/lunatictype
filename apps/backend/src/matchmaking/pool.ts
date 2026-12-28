@@ -1,9 +1,8 @@
 import matchStore from "./matchStore";
 import chalk from "chalk";
-import { Codes, CodesType, ErrorCodesType, PlayerInfo } from "@repo/types"
+import { Codes, ErrorCodesType, PlayerInfo } from "@repo/types"
 
 type MatchCallback = (match: [PlayerInfo, PlayerInfo], matchId: string) => void;
-
 
 class Pool {
   private pool: Array<PlayerInfo>;
@@ -66,11 +65,11 @@ class Pool {
       const userId = userInfo.playerId;
       let cancelledCount1 = this.cancelledUsers.get(userId) ?? 0;
       console.log(chalk.blue(`userId: ${userId}, cancelledCount1: ${cancelledCount1}\n`));
-      
+
       if (cancelledCount1 === 0) {
         return userInfo;
       }
-      
+
       // Decrement the cancelled count for the first user if they have cancelled
       --cancelledCount1;
       if (cancelledCount1 === 0) {
@@ -84,14 +83,13 @@ class Pool {
 
   private findMatch() {
     while (this.pool.length >= 2) {
-      
+
       const userInfo1 = this.getValidUserId();
 
       if (userInfo1 === null) {
         return;
       }
-      
-      
+
       // Decrement the cancelled count for the second user if they have cancelled
       const userInfo2 = this.getValidUserId();
 
@@ -132,11 +130,9 @@ class Pool {
 
         return;
       }
-      
 
       console.log(chalk.yellow(`\nAt end of findMatch:\nuserId1: ${userId1}, userId2: ${userId2}, pool: ${this.pool}\n`))
 
-      
     }
     return;
   }

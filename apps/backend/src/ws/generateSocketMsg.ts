@@ -1,5 +1,4 @@
-import { Codes, CodesType, ErrorCodes, MatchFoundPayload, SuccessCodes, SuccessCodesType } from "@repo/types";
-import chalk from "chalk";
+import { Codes, ErrorCodes, MatchFoundPayload, SuccessCodes, SuccessCodesType } from "@repo/types";
 
 const CodesMsg: Record<string, string> = {
   [Codes.UNAUTHORIZED]: 'Please sign in to access matchmaking',
@@ -15,12 +14,8 @@ const CodesMsg: Record<string, string> = {
 
 type ErrorCodesType = (typeof ErrorCodes)[keyof typeof ErrorCodes]
 
-
-
-
 export function generateErrorMessage(code: ErrorCodesType) {
   const message = CodesMsg[code];
-  // const isError = Object.values(ErrorCodes).includes(code as ErrorCodesType);
   return JSON.stringify({ code, message, isError: true });
 }
 
