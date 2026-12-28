@@ -40,10 +40,8 @@ const item = {
     }
   }
 };
-  
 
 const PlayRandomLandingPage = () => {
-  // console.log(first)
   const [isMatching, setIsMatching] = useState<boolean>(false);
   const [firstLoad, setFirstLoad] = useState<boolean>(true);
   const [matchInfo, setMatchInfo] = useState<MatchFoundPayload | null>(null);
@@ -56,7 +54,6 @@ const PlayRandomLandingPage = () => {
   const [holdVsInfo, setHoldVsInfo] = useState<number>(0);
   const [ackReceived, setAckReceived] = useState<boolean>(false);
   const ackSentRef = useRef<boolean>(false);
-
 
   const matchFunctionCalledRef = useRef<boolean>(false);
 
@@ -78,11 +75,9 @@ const PlayRandomLandingPage = () => {
       setError({ showAlert: true, code: ErrorCodes.UNAUTHORIZED, message: "You are not logged in", home: true, refresh: false });
       return;
     }
-    
 
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isLoggedIn.isLoading])
-
 
   const matchFunction = (matchId: string) => {
     try {
@@ -125,7 +120,6 @@ const PlayRandomLandingPage = () => {
 
           setAckReceived(true);
 
-
         } catch (error) {
           matchSocket.disconnect();
           matchFunctionCalledRef.current = false;
@@ -135,25 +129,20 @@ const PlayRandomLandingPage = () => {
         }
       })
 
-      
     } catch (error) {
       const genError: ErrorState = parseWebSocketErrorFromMsg(error);
       setWebSocketError({ setError, error: genError });
     }
   }
-  
-
 
   useEffect(() => {
     if (!isMatching) return;
     if (firstLoad) setFirstLoad(false);
     
     try {
-      console.log(host)
       const matchmakingURL = host + '/matchmaking';
       const ws = new WebSocket(matchmakingURL);
 
-      
       ws.onmessage = (message) => {
         try {
           const msgIn : string = message.data
@@ -168,20 +157,14 @@ const PlayRandomLandingPage = () => {
             matchFunction(msg.payload.matchId);
           }
 
-          console.log('Received message from WebSocket:', msg);
-          
-
-          
         } catch (error) {
           ws.close();
           const genError: ErrorState = parseWebSocketErrorFromMsg(error);
-          console.log('WebSocket error:', genError);
           setWebSocketError({ setError, error: genError });
         } 
       }
 
       ws.onclose = () => {
-        // console.log('WebSocket connection closed');
         setIsMatching(false);
       }
 
@@ -218,13 +201,11 @@ const PlayRandomLandingPage = () => {
     return () => clearTimeout(timeoutId);
   }, [matchInfo, words, holdVsInfo]);
 
-
   if (error.showAlert) {
     return (
       <ErrorAlert message={error.message} home={error.home} refresh={error.refresh} setError={setError} />
     )
   }
-
 
   if (isLoading) {
     return <Loading />

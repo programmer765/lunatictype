@@ -5,7 +5,6 @@ import { motion } from 'framer-motion'
 import { ErrorAlert } from '@repo/ui'
 import { ErrorCodes, ErrorState } from '@repo/types'
 
-
 interface CharState {
   char: string
   isAdded: boolean
@@ -21,7 +20,6 @@ interface PracticeWordsProps {
   setIsStarted: (started: boolean) => void
   isStarted: boolean
 }
-
 
 const PracticeWords : React.FC<PracticeWordsProps> = ({ charactersTyped, totalCharactersTyped, errorsMade, setIsStarted, isStarted }) => {
 
@@ -78,8 +76,7 @@ const PracticeWords : React.FC<PracticeWordsProps> = ({ charactersTyped, totalCh
     } else if(index === 0) {
       setCursorPosition({x: 0, y: 0})
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [characterRef])
+  }, [])
 
   const increaseCurrentLine = useCallback((index: number) => {
     requestAnimationFrame(() => {
@@ -98,7 +95,7 @@ const PracticeWords : React.FC<PracticeWordsProps> = ({ charactersTyped, totalCh
         }
       }
     })
-  }, [characterRef, lineStarts, skipFirstLine])
+  }, [characterRef, lineStarts, skipFirstLine, updateLineStarts])
   
   const decreaseCurrentLine = useCallback((index: number) => {
     requestAnimationFrame(() => {
@@ -108,7 +105,6 @@ const PracticeWords : React.FC<PracticeWordsProps> = ({ charactersTyped, totalCh
           const nextTop = nextChar.getBoundingClientRect().top
           const currentTop = char.getBoundingClientRect().top
           if(currentTop < nextTop) {
-            // console.log(currentLine)
             if(currentLine === 0) {
               setSkipFirstLine(true)
             }
@@ -117,7 +113,7 @@ const PracticeWords : React.FC<PracticeWordsProps> = ({ charactersTyped, totalCh
           }
         }
     })
-  }, [characterRef, currentLine])
+  }, [characterRef, currentLine, updateLineStarts])
 
   useEffect(() => {
     if(getRandomWordsFromServer.isLoading === true) {
@@ -157,8 +153,7 @@ const PracticeWords : React.FC<PracticeWordsProps> = ({ charactersTyped, totalCh
 
   useLayoutEffect(() => {
     if (chars.length === 0) return
-    
-    
+
     // Only remove loading after layout is calculated
     requestAnimationFrame(() => {
       const first = characterRef.current[0]
@@ -169,7 +164,7 @@ const PracticeWords : React.FC<PracticeWordsProps> = ({ charactersTyped, totalCh
       updateLineStarts()
       setLoading(false)
     })
-  }, [chars])
+  }, [chars, updateLineStarts])
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -237,7 +232,6 @@ const PracticeWords : React.FC<PracticeWordsProps> = ({ charactersTyped, totalCh
       }
     }
 
-
     document.addEventListener('keydown', handleKeyDown)
     return () => {
       document.removeEventListener('keydown', handleKeyDown)
@@ -248,10 +242,9 @@ const PracticeWords : React.FC<PracticeWordsProps> = ({ charactersTyped, totalCh
   useEffect(() => {
     requestAnimationFrame(() => updateCursorPosition(index))
     updateLineStarts()
-  }, [index])
+  }, [index, updateLineStarts, updateCursorPosition])
 
   useEffect(() => {
-    // updateCursorPosition(index)
 
     const handleResize = () => {
       if(characterRef.current[0]) {
@@ -266,8 +259,7 @@ const PracticeWords : React.FC<PracticeWordsProps> = ({ charactersTyped, totalCh
     return () => {
       window.removeEventListener('resize', handleResize)
     }
-  }, [index])
-
+  }, [index, updateLineStarts, updateCursorPosition])
 
   const getCharColor = (char: CharState) => {
     if(char.isTyped) {
@@ -290,12 +282,9 @@ const PracticeWords : React.FC<PracticeWordsProps> = ({ charactersTyped, totalCh
 
   const translateY = computeTranslateY()
 
-
-
   if (loading) {
     return <Loading />
   }
-
 
   return (
     <motion.div

@@ -17,7 +17,6 @@ interface decodedState {
   method: string;
 }
 
-
 const Login : React.FC<LoginProps> = ({ handleSetAuthFrom }) => {
   
   const navigate = useNavigate()
@@ -79,7 +78,6 @@ const Login : React.FC<LoginProps> = ({ handleSetAuthFrom }) => {
       if (result.success) {
         navigate('/');
       } else {
-        console.log(result.success)
         setError({ showAlert: true, message: result.message, code: ErrorCodes.UNAUTHORIZED, home: false, refresh: false });
         setIsLoading(false);
       }
@@ -95,7 +93,6 @@ const Login : React.FC<LoginProps> = ({ handleSetAuthFrom }) => {
 
   useEffect(() => {
     if(code === null || state === null) return;
-    // console.log("login mounted")
     const decodedState : decodedState = JSON.parse(decodeURIComponent(state));
     const from = decodedState.from;
     const method = decodedState.method;
@@ -113,16 +110,12 @@ const Login : React.FC<LoginProps> = ({ handleSetAuthFrom }) => {
           const { success, message } = await googleTokenLink.mutateAsync({ code: code, state: state })
           isSuccess = success;
           msg = message;
-          // console.log(message)
         }
         else if(method === 'github') {
-          console.log("executing github login")
           const { success, message } = await githubTokenLink.mutateAsync({ code: code, state: state })
           isSuccess = success;
           msg = message;
-          // console.log(message)
         }
-        // console.log(isSuccess);
         if (isSuccess === false) {
           // Token fetch failed
           throw new Error(msg || 'Failed to fetch OAuth token');
@@ -142,17 +135,6 @@ const Login : React.FC<LoginProps> = ({ handleSetAuthFrom }) => {
     fetchToken();
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
-
-
-  // if (isLoading) {
-  //   return <Loading />
-  // }
-
-
-  // if (error.showAlert) {
-  //   return <ErrorAlert message={error.message} setError={setError} />
-  // }
-
 
   return (
     <div>

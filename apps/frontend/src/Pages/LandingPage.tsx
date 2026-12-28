@@ -43,7 +43,6 @@ const LandingPage : React.FC = () => {
       }
     }
   };
-  
 
   const updatePlayType = (practice: boolean, online: boolean) => {
     if(practice === false && online === true && (user === null || user === undefined)) {
@@ -57,7 +56,7 @@ const LandingPage : React.FC = () => {
 
   useEffect(() => {
     setIsHome(true);
-  }, [])
+  }, [setIsHome])
 
   useEffect(() => {
     if(!isHome) return;
@@ -65,14 +64,11 @@ const LandingPage : React.FC = () => {
     setIsOnline(false);
   }, [isHome])
 
-
   if (error.showAlert) {
     return (
       <ErrorAlert message={error.message} home={error.home} refresh={error.refresh} setError={setError} />
     )
   }
-
-
 
   return (
     <motion.div>

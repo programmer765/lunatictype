@@ -6,8 +6,6 @@ interface setWebSocketErrorProps {
   error: ErrorState
 }
 
-
-
 const setWebSocketError = ({ setError, error }: setWebSocketErrorProps) => {
   const isValidCode = Object.values(ErrorCodes).includes(error.code);
   if (!isValidCode) {
@@ -15,7 +13,6 @@ const setWebSocketError = ({ setError, error }: setWebSocketErrorProps) => {
     error.message = "Received unknown error code from server";
   }
   const { code, message } = error;
-  console.log(code, message)
 
   if (code === ErrorCodes.MATCHMAKING_COOLDOWN || code === ErrorCodes.UNKNOWN_ERROR) {
     setError({ showAlert: true, message, code, home: false, refresh: false });

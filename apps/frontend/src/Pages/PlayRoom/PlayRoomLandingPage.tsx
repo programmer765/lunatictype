@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react'
+import { useEffect } from 'react'
 import { Navbar } from '../../Components/Navbar'
 import { motion } from 'framer-motion'
 import useUserStore from '../../store/userStore'
@@ -39,7 +39,6 @@ const PlayRoomLandingPage = () => {
   //   }
   // }, [user, navigate]);
 
-
   useEffect(() => {
     if(userIsLoading) return; // Wait until we know if the user is logged in or not
     if(user === null || user === undefined) {
@@ -47,7 +46,6 @@ const PlayRoomLandingPage = () => {
     }
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [userIsLoading])
-
 
   return (
     <motion.div className='h-screen flex bg-[#202020] flex-col text-white'>

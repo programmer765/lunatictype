@@ -1,8 +1,8 @@
-// eslint-disable-next-line @typescript-eslint/no-unused-vars
 import React, { useRef, useState } from 'react'
 import PracticeWords from '../Components/Practice/PracticeWords'
 import PracticeType from '../Components/Practice/PracticeType'
 import RefreshWords from '../Components/RefreshWords'
+import { calculateTypingResults } from '../utils/calculateTypingResults'
 import TypingResults from '../Components/TypingResults'
 
 const Practice : React.FC = () => {
@@ -13,18 +13,15 @@ const Practice : React.FC = () => {
   const charactersTyped = useRef<number>(0)
   const totalCharactersTyped = useRef<number>(0)
   const errorsMade = useRef<number>(0)
-  // per second record of characters typed and total characters typed and errors made
-  const wpmPerSecond = useRef<number[]>([])
-  const rawWpmPerSecond = useRef<number[]>([])
-  const errorsMadePerSecond = useRef<number[]>([])
+  // Each sample stores cumulative character counts.
+  const correctSamples = useRef<number[]>([])
+  const totalSamples = useRef<number[]>([])
   const timeTaken = useRef<number>(0) // in seconds
-
 
   const handleReload = () => {
     charactersTyped.current = 0
     totalCharactersTyped.current = 0
     timeTaken.current = 0
-    errorsMadePerSecond.current = []
     setComponentKey(prevKey => 1 - prevKey)
     setIsCompleted(false)
     setIsStarted(false)
@@ -32,11 +29,9 @@ const Practice : React.FC = () => {
 
   if(isStarted) {
     setTimeout(() => {
-      wpmPerSecond.current.push(charactersTyped.current)
-      rawWpmPerSecond.current.push(totalCharactersTyped.current)
+      correctSamples.current.push(charactersTyped.current)
+      totalSamples.current.push(totalCharactersTyped.current)
     }, 1000)
-
-
   }
 
   return (
@@ -45,12 +40,24 @@ const Practice : React.FC = () => {
         <PracticeType key={componentKey} setIsCompleted={setIsCompleted} timeTaken={timeTaken} isStarted={isStarted} setIsStarted={setIsStarted} />
       </div>
       <div className='py-10'>
-        { 
-          isCompleted ? 
-          <TypingResults wpmPerSecond={wpmPerSecond} rawWpmPerSecond={rawWpmPerSecond} errorsMadePerSecond={errorsMadePerSecond} timeTaken={timeTaken} errorsMade={errorsMade} />
-          :
-          <PracticeWords key={componentKey} charactersTyped={charactersTyped} totalCharactersTyped={totalCharactersTyped} errorsMade={errorsMade} setIsStarted={setIsStarted} isStarted={isStarted} />
-        }
+        {isCompleted ? (
+          <TypingResults
+            results={calculateTypingResults(
+              correctSamples.current[correctSamples.current.length - 1],
+              totalSamples.current[totalSamples.current.length - 1],
+              timeTaken.current,
+            )}
+          />
+        ) : (
+          <PracticeWords
+            key={componentKey}
+            charactersTyped={charactersTyped}
+            totalCharactersTyped={totalCharactersTyped}
+            errorsMade={errorsMade}
+            setIsStarted={setIsStarted}
+            isStarted={isStarted}
+          />
+        )}
       </div>
       <div className='py-10'>
         <RefreshWords onReloadClick={handleReload} isStarted={isStarted} />

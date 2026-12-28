@@ -8,8 +8,6 @@ import { useNavigate } from 'react-router-dom';
 import { useGetGithubTokenLink, useGetGoogleAuthLink, useGetGoogleTokenLink, useGetGithubAuthLink, useSignup } from '../../server/router/getDataFromServer';
 import { ErrorAlert } from '@repo/ui';
 
-
-
 interface SignupProps {
   handleSetAuthFrom: (value: string) => void;
 }
@@ -18,7 +16,6 @@ interface decodedState {
   from: string;
   method: string;
 }
-
 
 const Signup : React.FC<SignupProps> = ({ handleSetAuthFrom }) => {
 
@@ -100,7 +97,6 @@ const Signup : React.FC<SignupProps> = ({ handleSetAuthFrom }) => {
   const state = searchParams.get('state');
   useEffect(() => {
     if (code === null || state === null) return;
-    // console.log('signup mounted');
     const decodedState : decodedState = JSON.parse(decodeURIComponent(state));
     const from = decodedState.from;
     const method = decodedState.method;
@@ -119,15 +115,12 @@ const Signup : React.FC<SignupProps> = ({ handleSetAuthFrom }) => {
           const { success, message } = await googleTokenLink.mutateAsync({ code: code, state: state })
           isSuccess = success;
           msg = message;
-          // console.log(message)
         }
         else if(method === 'github') {
-          console.log("executing github signup")
           const { success, message } = await githubTokenLink.mutateAsync({ code: code, state: state })
           isSuccess = success;
           msg = message;
         }
-        // console.log(isSuccess);
         if (isSuccess === true) {
           // Token fetched successfully
           sessionStorage.removeItem('isOauthTokenFetched');

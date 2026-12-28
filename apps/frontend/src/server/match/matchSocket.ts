@@ -1,28 +1,19 @@
 import { SocketMsgCodes, PositionUpdatePayload, MatchSocketMessage } from "@repo/types";
 const host : string = import.meta.env.VITE_WS_URL || 'ws://localhost:3000/ws';
 
-
 type MatchSocketMessageCode = MatchSocketMessage["code"];
 type EventCallback = (data: MatchSocketMessage) => void;
-
 
 class MatchSocket {
   private socket: WebSocket | null = null;
   private listeners: Map<MatchSocketMessageCode, EventCallback[]> = new Map();
-  private onErrorCallback: ((error: Event) => void) | null = null;
 
   connect(matchId: string) {
-    // this.matchId = matchId;
     this.socket = new WebSocket(`${host}/match/${matchId}`);
-
-    this.socket.onopen = () => {
-      console.log('WebSocket connection established');
-    }
 
     this.socket.onmessage = (event) => {
       try {
         const data = JSON.parse(event.data);
-        console.log('Received data:', data);
         this.emit(data.code, data);
 
       } catch (error) {
@@ -34,9 +25,6 @@ class MatchSocket {
       console.error('WebSocket error:', error);
     }
 
-    this.socket.onclose = () => {
-      console.log('WebSocket connection closed');
-    }
   }
 
   disconnect() {
@@ -76,7 +64,6 @@ class MatchSocket {
     }
   }
 
-
   on(code: MatchSocketMessageCode, callback: EventCallback) {
     if (!this.listeners.has(code)) {
       this.listeners.set(code, []);
@@ -97,8 +84,6 @@ class MatchSocket {
     }
   }
 
-
 }
-
 
 export const matchSocket = new MatchSocket();

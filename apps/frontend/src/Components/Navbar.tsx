@@ -1,15 +1,13 @@
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import LoginButton from "./AuthPageComponents/LoginButton";
 import SignUpButton from "./AuthPageComponents/SignUpButton";
 import KeyboardIcon from '@mui/icons-material/Keyboard';
 import { FaHome } from "react-icons/fa";
 import Profile from "./Profile/Profile";
-import { useNavigate } from "react-router-dom";
 import useHomeStore from "../store/homeStore";
 import useUserStore from "../store/userStore";
 import { useEffect } from "react";
 import { useIsLoggedIn } from "../server/router/getDataFromServer";
-// import Loading from "./Loading";
 
 export const Navbar : React.FC = () => {
 
@@ -17,7 +15,6 @@ export const Navbar : React.FC = () => {
 	const setIsHome = useHomeStore((state) => state.setIsHome);
 	const isHome = useHomeStore((state) => state.isHome);
 	const user = useUserStore((state) => state.user);
-	// const [isLoading, setIsLoading] = useState<boolean>(false);
   const isLoggedIn = useIsLoggedIn();
   const setUser = useUserStore((state) => state.setUser);
 	const setUserIsLoading = useUserStore((state) => state.setUserIsLoading);
@@ -29,27 +26,11 @@ export const Navbar : React.FC = () => {
 	}
 
 	useEffect(() => {
-		// setIsLoading(true);
-		// setUserIsLoading(true);
-		// const checkLoggedIn = () => {
-		// 	if(isLoggedIn.data?.user !== null && isLoggedIn.data?.user !== undefined) {
-		// 		setUser(isLoggedIn.data?.user)
-		// 		setUserIsLoading(false);
-		// 	}
-		// 	if(isLoggedIn.error) {
-		// 		console.log(isLoggedIn.error.message)
-		// 	}
-		// 	setIsLoading(false);
-		// };
-		// checkLoggedIn();
-
 		if(isLoggedIn.isLoading) {
-			// setIsLoading(true);
 			setUserIsLoading(true);
 			return;
 		}
 
-		// setIsLoading(false);
 		setUserIsLoading(false);
 
 		if (
@@ -63,11 +44,8 @@ export const Navbar : React.FC = () => {
 			setUser(isLoggedIn.data.user);
 		}
 
-
-
 		// eslint-disable-next-line react-hooks/exhaustive-deps
 	}, [isLoggedIn.isLoading]);
-
 
 	return (
 		<div className="py-5 text-white px-5">

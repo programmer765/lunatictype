@@ -31,7 +31,6 @@ const Cursor : React.FC<{color: string, layoutId: string}> = ({color, layoutId})
   />
 )
 
-
 const CharSpan = memo(({
   char,
   index,
@@ -54,8 +53,6 @@ const CharSpan = memo(({
     </span>
 ))
 
-
-
 export const CompeteWords: React.FC<CompeteWordsProps> = ({ words }) => {
 
   const str = words.join(" ");
@@ -70,7 +67,6 @@ export const CompeteWords: React.FC<CompeteWordsProps> = ({ words }) => {
   const lastTimeRef = useRef<number>(0);
   const startTimerRef = useRef<number>(0);
   const lineHeightRef = useRef<number>(0);
-  // const player2PosRef = useRef<number>(0);
   const containerRef = useRef<HTMLSpanElement>(null);
   const charRefs = useRef<(HTMLSpanElement | null)[]>([]);
   
@@ -79,9 +75,7 @@ export const CompeteWords: React.FC<CompeteWordsProps> = ({ words }) => {
   const [scrollOffset, setScrollOffset] = useState<number>(0);
   const [startTimer, setStartTimer] = useState<number>(countDown);
   const [player1Pos, setPlayer1Pos] = useState<number>(0);
-  const [player2Pos, setPlayer2Pos] = useState<number>(0);
-
-
+  const player2Pos = 0;
 
   useEffect(() => {
 
@@ -115,38 +109,25 @@ export const CompeteWords: React.FC<CompeteWordsProps> = ({ words }) => {
 
   }, [str]);
 
-
-  const getCharTop = (ind: number) : number => {
-    const charEl = charRefs.current[ind];
-    const containerEl = containerRef.current;
-    if (!charEl || !containerEl) return 0;
-    return charEl.offsetTop;
-  }
-
-
-  const getLineNumber = (offsetTop: number): number => {
-    const lh = lineHeightRef.current;
-    if(lh === 0) return 0;
-    return Math.round(offsetTop / lh);
-  }
-
-
-  const updateScroll = (cursorIndex: number) => {
+  const updateScroll = useCallback((cursorIndex: number) => {
     const now = Date.now();
-    if (now - lastTimeRef.current < 50) return; // Throttle updates to every 100ms
+    if (now - lastTimeRef.current < 50) return; // Throttle updates to every 50ms
     lastTimeRef.current = now;
     const lh = lineHeightRef.current;
     
     if(lh === 0) return;
+    const getLineNumber = (index: number) => {
+      const char = charRefs.current[index];
+      if (!char || !containerRef.current) return 0;
+      return Math.round(char.offsetTop / lh);
+    };
+
     const totalChars = charRefs.current.length;
     const safeIndex = Math.min(cursorIndex, totalChars - 1);
-    const cursorTop = getCharTop(safeIndex);
-    const cursorLine = getLineNumber(cursorTop);
-    const lastCharTop = getCharTop(totalChars - 1);
-    const totalLines = getLineNumber(lastCharTop);
+    const cursorLine = getLineNumber(safeIndex);
+    const totalLines = getLineNumber(totalChars - 1);
 
     if (cursorLine <= 1) {
-      // containerRef.current?.scrollTo({ top: 0, behavior: "smooth" });
       setScrollOffset(0);
       return;
     }
@@ -154,7 +135,7 @@ export const CompeteWords: React.FC<CompeteWordsProps> = ({ words }) => {
     if (cursorLine >= totalLines) return;
     const newScroll = (cursorLine - 1) * lh;
     setScrollOffset(newScroll); 
-  }
+  }, []);
 
   const scheduleUpdate = useCallback(() => {
     if (rafRef.current !== null) return; // Already scheduled
@@ -165,8 +146,7 @@ export const CompeteWords: React.FC<CompeteWordsProps> = ({ words }) => {
       updateScroll(player1PosRef.current);
       rafRef.current = null; // Clear the ref after update
     });
-  }, []);
-
+  }, [updateScroll]);
 
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
@@ -184,7 +164,6 @@ export const CompeteWords: React.FC<CompeteWordsProps> = ({ words }) => {
         }
         const newPos = currentPos + 1;
         // setPlayer1Pos(newPos);
-        // updateScroll(newPos);
 
         player1PosRef.current = newPos;
         scheduleUpdate();
@@ -199,7 +178,6 @@ export const CompeteWords: React.FC<CompeteWordsProps> = ({ words }) => {
         }
         const newPos = currentPos - 1;
         // setPlayer1Pos(newPos);
-        // updateScroll(newPos);
 
         player1PosRef.current = newPos;
         scheduleUpdate();
@@ -215,10 +193,7 @@ export const CompeteWords: React.FC<CompeteWordsProps> = ({ words }) => {
 
   }, [scheduleUpdate]);
 
-
-
   const isTimerDone = startTimer < 0;
-
 
   const renderWordsWithCursor = () => {
     
@@ -234,8 +209,6 @@ export const CompeteWords: React.FC<CompeteWordsProps> = ({ words }) => {
     ));
   }
 
-
-  
   return (
     <motion.div className="text-white flex mt-10">
       <motion.div className="flex-1 flex justify-center items-center">
@@ -258,7 +231,6 @@ export const CompeteWords: React.FC<CompeteWordsProps> = ({ words }) => {
             {renderWordsWithCursor()}
           </motion.span>
         </div>
-
 
         <AnimatePresence>
           {

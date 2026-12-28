@@ -1,15 +1,12 @@
 import { motion } from "framer-motion"
 import { useEffect, useState } from "react"
 
-
 interface PracticeTypeProps {
   setIsCompleted: (completed: boolean) => void
   timeTaken: React.MutableRefObject<number>
   isStarted: boolean
   setIsStarted: (started: boolean) => void
 }
-
-
 
 const PracticeType: React.FC<PracticeTypeProps> = ({ setIsCompleted, timeTaken, isStarted, setIsStarted }) => {
 
@@ -20,10 +17,8 @@ const PracticeType: React.FC<PracticeTypeProps> = ({ setIsCompleted, timeTaken, 
   const [activeIndex, setActiveIndex] = useState<number>(0)
   const [timeLeft, setTimeLeft] = useState<number>(time[0])
   const [wordsLeft, setWordsLeft] = useState<number>(words[0])
-  // const [isStarted, setIsStarted] = useState<boolean>(false)
 
   const updateLeft = (index : number) => {
-    console.log(activeCondition)
     if(activeCondition === 'time') {
       setTimeLeft(time[index])
     } else {

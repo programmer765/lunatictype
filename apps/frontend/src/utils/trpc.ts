@@ -4,8 +4,6 @@ import { createTRPCOptionsProxy } from '@trpc/tanstack-react-query';
 import { AppRouter } from 'backend';
 
 const apiUrl = import.meta.env.VITE_API_URL as string || 'http://localhost:3000';
-// console.log(apiUrl)
-
 
 export const queryClient = new QueryClient({
   defaultOptions: {
@@ -14,7 +12,6 @@ export const queryClient = new QueryClient({
     }
   }
 });
-
 
 const trpcClient = createTRPCClient<AppRouter>({
   links: [
@@ -34,8 +31,6 @@ const trpcClient = createTRPCClient<AppRouter>({
     })
   ],
 });
-
-
 
 export const trpc: ReturnType<typeof createTRPCOptionsProxy<AppRouter>> = createTRPCOptionsProxy<AppRouter>({
   client: trpcClient,

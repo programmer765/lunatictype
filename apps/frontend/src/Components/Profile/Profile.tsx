@@ -41,7 +41,6 @@ const Profile : React.FC<ProfileProps> = ({ user }) => {
 
   const useHandleSignOut = async () => {
     // Handle sign out logic here
-    console.log('Signing out...');
     setIsLoading(true);
     const res = await logout.refetch();
     setIsLoading(false);
