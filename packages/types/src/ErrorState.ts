@@ -1,13 +1,9 @@
-import { ErrorCodes, ErrorCodesType } from "./Codes";
+import type { ErrorCodesType } from "./Codes";
 
-
-interface ErrorState {
+export interface ErrorState {
   showAlert: boolean;
-  message: string,
-  code: ErrorCodesType,
-  home: boolean,
-  refresh: boolean
+  message: string;
+  code: ErrorCodesType;
+  home: boolean;
+  refresh: boolean;
 }
-
-
-export type { ErrorState };

@@ -1,2 +1,1 @@
-export * from './ErrorAlert'
-// export * from 
+export * from './ErrorAlert';

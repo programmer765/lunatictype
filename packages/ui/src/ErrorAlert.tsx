@@ -8,9 +8,9 @@ import {
   AlertDialogTitle,
 } from "./components/ui/alert-dialog"
 
-import { ErrorState } from "@repo/types"
+import type { ErrorState } from "@repo/types"
 
-import React, { useEffect, useState } from 'react'
+import type React from 'react'
 
 interface ErrorProps {
   message: string,
@@ -19,20 +19,16 @@ interface ErrorProps {
   setError: React.Dispatch<React.SetStateAction<ErrorState>>
 }
 
-const handleClick = (setError: React.Dispatch<React.SetStateAction<ErrorState>>, home?: boolean, refresh?: boolean) => {
+const handleClick = (setError: ErrorProps["setError"], home?: boolean, refresh?: boolean) => {
   setError(prev => ({ ...prev, showAlert: false }));
-  if(home) {
+  if (home) {
     window.location.href = '/';
-  } else if(refresh) {
+  } else if (refresh) {
     window.location.reload();
   }
 }
 
-
 export const ErrorAlert: React.FC<ErrorProps> = ({ message, home, refresh, setError }) => {
-
-  // const [isOpen, setIsOpen] = useState(true);
-
   return (
     <>
       <AlertDialog open={true}>
